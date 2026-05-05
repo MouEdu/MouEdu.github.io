@@ -9,23 +9,6 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { background: #000; color: #fff; font-family: 'Orbitron', monospace; overflow-x: hidden; width: 100%; }
 
-        /* --- TELA DE LOADING --- */
-        .loading-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 9999;
-            transition: opacity 0.8s ease-out;
-        }
-        .loading-screen.hidden { opacity: 0; pointer-events: none; }
-        .logo-loading { font-size: clamp(3rem, 12vw, 8rem); font-weight: 900; text-shadow: 0 0 20px #fff; margin-bottom: 2rem; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-
-        .enter-btn {
-            font-family: 'VT323', monospace; font-size: 2rem; padding: 1rem 2.5rem;
-            background: #000; color: #fff; border: 4px solid #fff; cursor: pointer; transition: 0.3s;
-        }
-        .enter-btn:hover { background: #fff; color: #000; box-shadow: 0 0 20px #fff; }
-
         /* --- HEADER --- */
         header {
             position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.95);
@@ -41,8 +24,7 @@
         }
 
         /* --- GRID E PRODUTOS --- */
-        .main-content { opacity: 0; transition: 1s; padding-top: 80px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
-        .main-content.active { opacity: 1; }
+        .main-content { padding-top: 80px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
         .tabs { display: flex; gap: 10px; justify-content: center; margin: 1.5rem 0; padding: 0 10px; }
         .tab-btn {
             font-family: 'VT323', monospace; font-size: clamp(1.2rem, 4vw, 1.8rem);
@@ -56,16 +38,9 @@
             gap: 20px; max-width: 1200px; margin: 0 auto; padding: 1rem; width: 100%;
         }
         .product-slot { background: #000; border: 2px solid #fff; padding: 1.5rem; text-align: center; }
-        .product-img { 
-            width: 100%; height: auto; margin-bottom: 1rem; object-fit: contain;
-            image-rendering: -webkit-optimize-contrast;
-        }
+        .product-img { width: 100%; height: auto; margin-bottom: 1rem; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
         .product-price { font-family: 'VT323', monospace; font-size: 1.8rem; margin-bottom: 1rem; }
-        .look-btn {
-            font-family: 'VT323', monospace; background: #000; color: #fff;
-            border: 2px solid #fff; padding: 0.6rem; cursor: pointer; width: 100%;
-        }
-        .look-btn:hover { background: #fff; color: #000; }
+        .look-btn { font-family: 'VT323', monospace; background: #000; color: #fff; border: 2px solid #fff; padding: 0.6rem; cursor: pointer; width: 100%; }
 
         /* --- MODAL --- */
         .modal {
@@ -78,36 +53,41 @@
             position: relative; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;
         }
         @media (min-width: 768px) { .modal-content { flex-direction: row; } }
-        .modal-left { flex: 1.2; display: flex; align-items: center; justify-content: center; background: #0a0a0a; border: 1px solid #333; }
-        #modalProductImg { width: 100%; max-height: 450px; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
         .close-modal { position: absolute; top: 10px; right: 15px; font-size: 2rem; color: #fff; background: none; border: none; cursor: pointer; z-index: 100; }
 
         /* --- CARRINHO --- */
         .cart-modal-content { max-width: 450px !important; flex-direction: column !important; }
         .cart-items-list { width: 100%; max-height: 40vh; overflow-y: auto; margin: 1rem 0; border-top: 1px solid #333; }
-        .cart-item { display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #222; font-family: 'VT323', monospace; }
-        .checkout-btn { width: 100%; padding: 1.2rem; background: #25D366; color: #fff; border: none; font-family: 'VT323', monospace; font-size: 1.5rem; cursor: pointer; }
+        
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 1rem 0; border-bottom: 1px solid #222; font-family: 'VT323', monospace; 
+        }
+        .remove-item { color: #ff4444; background: none; border: none; cursor: pointer; font-size: 1.2rem; padding-left: 10px; }
 
+        .cart-total { text-align: right; font-family: 'VT323', monospace; font-size: 2rem; margin: 10px 0; border-top: 2px solid #fff; padding-top: 5px; }
+        
+        .cart-buttons { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        .checkout-btn { width: 100%; padding: 1.2rem; background: #25D366; color: #fff; border: none; font-family: 'VT323', monospace; font-size: 1.5rem; cursor: pointer; }
+        .continue-btn { width: 100%; padding: 0.8rem; background: transparent; color: #fff; border: 2px solid #fff; font-family: 'VT323', monospace; font-size: 1.1rem; cursor: pointer; }
+
+        /* OPÇÕES */
         .options { display: flex; gap: 8px; margin: 10px 0; }
         .opt-btn { background: #000; color: #fff; border: 2px solid #fff; padding: 0.5rem; cursor: pointer; font-family: 'VT323', monospace; flex: 1; }
         .opt-btn.active { background: #fff; color: #000; }
-        .add-cart-btn { background: #fff; color: #000; padding: 1rem; width: 100%; font-family: 'VT323', monospace; font-size: 1.5rem; border: none; cursor: pointer; margin-top: 10px; }
+        .add-cart-btn { background: #fff; color: #000; padding: 1rem; width: 100%; font-family: 'VT323', monospace; font-size: 1.5rem; border: none; cursor: pointer; }
     </style>
 </head>
 <body>
 
-    <div class="loading-screen" id="loader">
-        <div class="logo-loading">UP SIDE</div>
-        <button class="enter-btn" onclick="startSite()">ENTRAR</button>
-    </div>
-
-    <div class="main-content" id="main">
+    <div class="main-content">
         <header>
             <div class="logo">UP SIDE</div>
             <div class="cart-icon-wrapper" onclick="toggleCart()">
                 <span>🛒</span><span class="cart-count" id="cartCount">0</span>
             </div>
         </header>
+
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('404', this)">404</button>
             <button class="tab-btn" onclick="switchTab('st-paradise', this)">ST.PARADISE</button>
@@ -118,11 +98,13 @@
     <div class="modal" id="modal">
         <div class="modal-content">
             <button class="close-modal" onclick="closeModal()">×</button>
-            <div class="modal-left"><img src="" id="modalProductImg"></div>
-            <div class="modal-right">
-                <p id="mCat" style="color:#888; font-family:'VT323'"></p>
+            <div style="flex:1.2; display:flex; align-items:center; justify-content:center; background:#0a0a0a">
+                <img src="" id="modalProductImg" style="width:100%; max-height:450px; object-fit:contain;">
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
                 <h2 id="mTitle" style="font-size:2rem"></h2>
                 <p id="mPrice" style="font-family:'VT323'; font-size:2rem"></p>
+                
                 <p style="margin-top:10px; font-family:'VT323'; color:#888">TAMANHO</p>
                 <div class="options" id="sizeOptions">
                     <button class="opt-btn" onclick="sel(this)">P</button>
@@ -130,8 +112,10 @@
                     <button class="opt-btn" onclick="sel(this)">G</button>
                     <button class="opt-btn" onclick="sel(this)">GG</button>
                 </div>
+
                 <p style="font-family:'VT323'; color:#888">COR</p>
                 <div class="options" id="colorOptions"></div>
+                
                 <button class="add-cart-btn" onclick="addToCart()">ADICIONAR AO CARRINHO</button>
             </div>
         </div>
@@ -140,10 +124,16 @@
     <div class="modal" id="cartModal">
         <div class="modal-content cart-modal-content">
             <button class="close-modal" onclick="toggleCart()">×</button>
-            <h2 style="text-align:center">CARRINHO</h2>
+            <h2 style="text-align:center; font-family:'Orbitron'">CARRINHO</h2>
+            
             <div class="cart-items-list" id="cartList"></div>
-            <div id="cartTotalText" style="text-align:right; font-family:'VT323'; font-size:2rem; margin-bottom:10px"></div>
-            <button class="checkout-btn" onclick="sendToWhatsApp()">FINALIZAR PEDIDO</button>
+            
+            <div class="cart-total" id="cartTotalText">TOTAL: R$ 0,00</div>
+            
+            <div class="cart-buttons">
+                <button class="checkout-btn" onclick="sendToWhatsApp()">FINALIZAR PEDIDO</button>
+                <button class="continue-btn" onclick="toggleCart()">CONTINUAR COMPRANDO</button>
+            </div>
         </div>
     </div>
 
@@ -152,19 +142,17 @@
         let cart = [];
         let currentDrop = '404';
 
-        // IMPORTANTE: Mantenha os nomes dos arquivos exatamente como estão aqui
         const data = {
             '404': [
-                { title: 'DORAGON', cat: 'Oversized', price: 90.00, images: { 'PRETO': 'DORAGON SITE.png' } },
-                { title: 'NOKOMO', cat: 'Oversized', price: 90.00, images: { 'BRANCO': 'NOKOMO SITE.png' } },
-                { title: 'EVERTHING', cat: 'Oversized', price: 90.00, images: { 'PRETO': 'EVERTHING SITE.png' } },
-                { title: 'MAŌ', cat: 'Oversized', price: 85.00, images: { 'BRANCO': 'MAO SITE.png' } },
-                { title: 'UPSIDE93', cat: 'Oversized', price: 75.00, images: { 'BRANCO': 'UP WHITE SITE.png', 'PRETO': 'UP BLACK SITE.png' } }
+                { title: 'DORAGON', price: 90.00, images: { 'PRETO': 'DORAGON SITE.jpg' } },
+                { title: 'NOKOMO', price: 90.00, images: { 'BRANCO': 'NOKOMO SITE.jpg' } },
+                { title: 'EVERTHING', price: 90.00, images: { 'PRETO': 'EVERTHING SITE.jpg' } },
+                { title: 'MAŌ', price: 85.00, images: { 'BRANCO': 'MAO SITE.jpg' } },
+                { title: 'UPSIDE93', price: 75.00, images: { 'BRANCO': 'UP WHITE SITE.jpg', 'PRETO': 'UP BLACK SITE.jpg' } }
             ],
-            'st-paradise': [{ icon: '🛸', cat: 'D.S', title: 'EM BREVE', isComingSoon: true }]
+            'st-paradise': [{ icon: '🛸', title: 'EM BREVE', isComingSoon: true }]
         };
 
-        function startSite() { document.getElementById('loader').classList.add('hidden'); document.getElementById('main').classList.add('active'); switchTab('404', document.querySelector('.tab-btn')); }
         function switchTab(tab, btn) {
             currentDrop = tab;
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -173,7 +161,7 @@
             grid.innerHTML = '';
             data[tab].forEach((p, index) => {
                 if (p.isComingSoon) {
-                    grid.innerHTML += `<div class="product-slot"><div style="font-size:4rem">${p.icon}</div><p>${p.title}</p></div>`;
+                    grid.innerHTML += `<div class="product-slot"><div style="font-size:4rem">${p.icon}</div><h3>${p.title}</h3></div>`;
                 } else {
                     grid.innerHTML += `<div class="product-slot">
                         <img src="${p.images[Object.keys(p.images)[0]]}" class="product-img">
@@ -190,11 +178,13 @@
             document.getElementById('mTitle').innerText = p.title;
             document.getElementById('mPrice').innerText = `R$ ${p.price.toFixed(2)}`;
             document.getElementById('mPrice').dataset.value = p.price;
+            
             const opts = document.getElementById('colorOptions');
             opts.innerHTML = '';
             Object.keys(p.images).forEach((c, i) => {
                 opts.innerHTML += `<button class="opt-btn ${i===0?'active':''}" onclick="selColor(this, '${c}', ${index})">${c}</button>`;
             });
+
             document.getElementById('modalProductImg').src = p.images[Object.keys(p.images)[0]];
             document.getElementById('modal').classList.add('active');
         }
@@ -206,17 +196,25 @@
         }
 
         function closeModal() { document.getElementById('modal').classList.remove('active'); }
-        function sel(btn) { btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
         function toggleCart() { document.getElementById('cartModal').classList.toggle('active'); }
+        function sel(btn) { btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 
         function addToCart() {
             cart.push({
+                id: Date.now(),
                 title: document.getElementById('mTitle').innerText,
                 price: parseFloat(document.getElementById('mPrice').dataset.value),
                 size: document.querySelector('#sizeOptions .active').innerText,
                 color: document.querySelector('#colorOptions .active').innerText
             });
-            updateCart(); closeModal(); toggleCart();
+            updateCart();
+            closeModal();
+            toggleCart();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
         }
 
         function updateCart() {
@@ -224,15 +222,39 @@
             const list = document.getElementById('cartList');
             let total = 0;
             list.innerHTML = '';
-            cart.forEach(i => { total += i.price; list.innerHTML += `<div class="cart-item"><span>${i.title} (${i.size}/${i.color})</span><span>R$ ${i.price.toFixed(2)}</span></div>`; });
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="text-align:center; padding:20px; color:#555">SEU CARRINHO ESTÁ VAZIO</p>';
+            }
+
+            cart.forEach(i => {
+                total += i.price;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${i.title}</strong> [${i.size}/${i.color}]<br>
+                            R$ ${i.price.toFixed(2)}
+                        </div>
+                        <button class="remove-item" onclick="removeItem(${i.id})">[REMOVER]</button>
+                    </div>`;
+            });
             document.getElementById('cartTotalText').innerText = `TOTAL: R$ ${total.toFixed(2)}`;
         }
 
         function sendToWhatsApp() {
-            let msg = "*PEDIDO UP SIDE*\n";
-            cart.forEach(i => msg += `- ${i.title} (${i.size}/${i.color})\n`);
+            if(cart.length === 0) return alert("Adicione itens ao carrinho primeiro!");
+            let total = 0;
+            let msg = "*NOVO PEDIDO - UP SIDE*\n\n";
+            cart.forEach(i => {
+                msg += `• ${i.title} (${i.size}/${i.color}) - R$ ${i.price.toFixed(2)}\n`;
+                total += i.price;
+            });
+            msg += `\n*TOTAL: R$ ${total.toFixed(2)}*`;
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
+
+        // Iniciar aba 404
+        switchTab('404', document.querySelector('.tab-btn'));
     </script>
 </body>
 </html>
