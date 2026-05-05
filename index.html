@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UP SIDE | ARCADE SHOP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #000; color: #fff; font-family: 'Orbitron', monospace; overflow-x: hidden; width: 100%; }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.95);
+            border-bottom: 2px solid #fff; z-index: 1000; padding: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 900; }
+        .cart-icon-wrapper { position: relative; cursor: pointer; padding: 5px; }
+        .cart-count {
+            position: absolute; top: -5px; right: -5px;
+            background: #fff; color: #000; font-family: 'VT323', monospace;
+            padding: 2px 6px; font-size: 1rem; font-weight: bold;
+        }
+
+        /* --- GRID E PRODUTOS --- */
+        .main-content { padding-top: 80px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+        .tabs { display: flex; gap: 10px; justify-content: center; margin: 1.5rem 0; padding: 0 10px; }
+        .tab-btn {
+            font-family: 'VT323', monospace; font-size: clamp(1.2rem, 4vw, 1.8rem);
+            padding: 1.2rem 1rem 0.4rem 1rem; background: #000; color: #fff;
+            border: 3px double #fff; cursor: pointer; flex: 1; max-width: 200px; text-align: center;
+        }
+        .tab-btn.active { background: #fff; color: #000; box-shadow: 0 0 15px #fff; }
+
+        .products-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px; max-width: 1200px; margin: 0 auto; padding: 1rem; width: 100%;
+        }
+        .product-slot { background: #000; border: 2px solid #fff; padding: 1.5rem; text-align: center; }
+        .product-img { width: 100%; height: auto; margin-bottom: 1rem; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
+        .product-price { font-family: 'VT323', monospace; font-size: 1.8rem; margin-bottom: 1rem; }
+        .look-btn { font-family: 'VT323', monospace; background: #000; color: #fff; border: 2px solid #fff; padding: 0.6rem; cursor: pointer; width: 100%; }
+
+        /* --- MODAL --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); display: none; justify-content: center; align-items: center; z-index: 6000; padding: 10px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #000; border: 3px solid #fff; width: 100%; max-width: 850px;
+            position: relative; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;
+        }
+        @media (min-width: 768px) { .modal-content { flex-direction: row; } }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 2rem; color: #fff; background: none; border: none; cursor: pointer; z-index: 100; }
+
+        /* --- CARRINHO --- */
+        .cart-modal-content { max-width: 450px !important; flex-direction: column !important; }
+        .cart-items-list { width: 100%; max-height: 40vh; overflow-y: auto; margin: 1rem 0; border-top: 1px solid #333; }
+        
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 1rem 0; border-bottom: 1px solid #222; font-family: 'VT323', monospace; 
+        }
+        .remove-item { color: #ff4444; background: none; border: none; cursor: pointer; font-size: 1.2rem; padding-left: 10px; }
+
+        .cart-total { text-align: right; font-family: 'VT323', monospace; font-size: 2rem; margin: 10px 0; border-top: 2px solid #fff; padding-top: 5px; }
+        
+        .cart-buttons { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        .checkout-btn { width: 100%; padding: 1.2rem; background: #25D366; color: #fff; border: none; font-family: 'VT323', monospace; font-size: 1.5rem; cursor: pointer; }
+        .continue-btn { width: 100%; padding: 0.8rem; background: transparent; color: #fff; border: 2px solid #fff; font-family: 'VT323', monospace; font-size: 1.1rem; cursor: pointer; }
+
+        /* OPÇÕES */
+        .options { display: flex; gap: 8px; margin: 10px 0; }
+        .opt-btn { background: #000; color: #fff; border: 2px solid #fff; padding: 0.5rem; cursor: pointer; font-family: 'VT323', monospace; flex: 1; }
+        .opt-btn.active { background: #fff; color: #000; }
+        .add-cart-btn { background: #fff; color: #000; padding: 1rem; width: 100%; font-family: 'VT323', monospace; font-size: 1.5rem; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="main-content">
+        <header>
+            <div class="logo">UP SIDE</div>
+            <div class="cart-icon-wrapper" onclick="toggleCart()">
+                <span>🛒</span><span class="cart-count" id="cartCount">0</span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('404', this)">404</button>
+            <button class="tab-btn" onclick="switchTab('st-paradise', this)">ST.PARADISE</button>
+        </div>
+        <div class="products-grid" id="grid"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <div style="flex:1.2; display:flex; align-items:center; justify-content:center; background:#0a0a0a">
+                <img src="" id="modalProductImg" style="width:100%; max-height:450px; object-fit:contain;">
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                <h2 id="mTitle" style="font-size:2rem"></h2>
+                <p id="mPrice" style="font-family:'VT323'; font-size:2rem"></p>
+                
+                <p style="margin-top:10px; font-family:'VT323'; color:#888">TAMANHO</p>
+                <div class="options" id="sizeOptions">
+                    <button class="opt-btn" onclick="sel(this)">P</button>
+                    <button class="opt-btn active" onclick="sel(this)">M</button>
+                    <button class="opt-btn" onclick="sel(this)">G</button>
+                    <button class="opt-btn" onclick="sel(this)">GG</button>
+                </div>
+
+                <p style="font-family:'VT323'; color:#888">COR</p>
+                <div class="options" id="colorOptions"></div>
+                
+                <button class="add-cart-btn" onclick="addToCart()">ADICIONAR AO CARRINHO</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content cart-modal-content">
+            <button class="close-modal" onclick="toggleCart()">×</button>
+            <h2 style="text-align:center; font-family:'Orbitron'">CARRINHO</h2>
+            
+            <div class="cart-items-list" id="cartList"></div>
+            
+            <div class="cart-total" id="cartTotalText">TOTAL: R$ 0,00</div>
+            
+            <div class="cart-buttons">
+                <button class="checkout-btn" onclick="sendToWhatsApp()">FINALIZAR PEDIDO</button>
+                <button class="continue-btn" onclick="toggleCart()">CONTINUAR COMPRANDO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_NUMBER = "5564984515759";
+        let cart = [];
+        let currentDrop = '404';
+
+        const data = {
+            '404': [
+                { title: 'DORAGON', price: 90.00, images: { 'PRETO': 'DORAGON SITE.jpg' } },
+                { title: 'NOKOMO', price: 90.00, images: { 'BRANCO': 'NOKOMO SITE.jpg' } },
+                { title: 'EVERTHING', price: 90.00, images: { 'PRETO': 'EVERTHING SITE.jpg' } },
+                { title: 'MAŌ', price: 85.00, images: { 'BRANCO': 'MAO SITE.jpg' } },
+                { title: 'UPSIDE93', price: 75.00, images: { 'BRANCO': 'UP WHITE SITE.jpg', 'PRETO': 'UP BLACK SITE.jpg' } }
+            ],
+            'st-paradise': [{ icon: '🛸', title: 'EM BREVE', isComingSoon: true }]
+        };
+
+        function switchTab(tab, btn) {
+            currentDrop = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            data[tab].forEach((p, index) => {
+                if (p.isComingSoon) {
+                    grid.innerHTML += `<div class="product-slot"><div style="font-size:4rem">${p.icon}</div><h3>${p.title}</h3></div>`;
+                } else {
+                    grid.innerHTML += `<div class="product-slot">
+                        <img src="${p.images[Object.keys(p.images)[0]]}" class="product-img">
+                        <h3>${p.title}</h3>
+                        <p class="product-price">R$ ${p.price.toFixed(2)}</p>
+                        <button class="look-btn" onclick="openModal(${index})">👁️ OLHAR</button>
+                    </div>`;
+                }
+            });
+        }
+
+        function openModal(index) {
+            const p = data[currentDrop][index];
+            document.getElementById('mTitle').innerText = p.title;
+            document.getElementById('mPrice').innerText = `R$ ${p.price.toFixed(2)}`;
+            document.getElementById('mPrice').dataset.value = p.price;
+            
+            const opts = document.getElementById('colorOptions');
+            opts.innerHTML = '';
+            Object.keys(p.images).forEach((c, i) => {
+                opts.innerHTML += `<button class="opt-btn ${i===0?'active':''}" onclick="selColor(this, '${c}', ${index})">${c}</button>`;
+            });
+
+            document.getElementById('modalProductImg').src = p.images[Object.keys(p.images)[0]];
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function selColor(btn, color, index) {
+            btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('modalProductImg').src = data[currentDrop][index].images[color];
+        }
+
+        function closeModal() { document.getElementById('modal').classList.remove('active'); }
+        function toggleCart() { document.getElementById('cartModal').classList.toggle('active'); }
+        function sel(btn) { btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+        function addToCart() {
+            cart.push({
+                id: Date.now(),
+                title: document.getElementById('mTitle').innerText,
+                price: parseFloat(document.getElementById('mPrice').dataset.value),
+                size: document.querySelector('#sizeOptions .active').innerText,
+                color: document.querySelector('#colorOptions .active').innerText
+            });
+            updateCart();
+            closeModal();
+            toggleCart();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cartCount').innerText = cart.length;
+            const list = document.getElementById('cartList');
+            let total = 0;
+            list.innerHTML = '';
+            
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="text-align:center; padding:20px; color:#555">SEU CARRINHO ESTÁ VAZIO</p>';
+            }
+
+            cart.forEach(i => {
+                total += i.price;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${i.title}</strong> [${i.size}/${i.color}]<br>
+                            R$ ${i.price.toFixed(2)}
+                        </div>
+                        <button class="remove-item" onclick="removeItem(${i.id})">[REMOVER]</button>
+                    </div>`;
+            });
+            document.getElementById('cartTotalText').innerText = `TOTAL: R$ ${total.toFixed(2)}`;
+        }
+
+        function sendToWhatsApp() {
+            if(cart.length === 0) return alert("Adicione itens ao carrinho primeiro!");
+            let total = 0;
+            let msg = "*NOVO PEDIDO - UP SIDE*\n\n";
+            cart.forEach(i => {
+                msg += `• ${i.title} (${i.size}/${i.color}) - R$ ${i.price.toFixed(2)}\n`;
+                total += i.price;
+            });
+            msg += `\n*TOTAL: R$ ${total.toFixed(2)}*`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
+        }
+
+        // Iniciar aba 404
+        switchTab('404', document.querySelector('.tab-btn'));
+    </script>
+</body>
+</html>
