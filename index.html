@@ -9,6 +9,34 @@
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { background: #000; color: #fff; font-family: 'Orbitron', monospace; overflow-x: hidden; width: 100%; }
 
+        /* --- TELA DE INTRO / LOADING --- */
+        .intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+        .intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        
+        .logo-intro {
+            font-size: clamp(3rem, 12vw, 7rem); font-weight: 900;
+            text-shadow: 0 0 20px #fff; margin-bottom: 3rem;
+            animation: floatLogo 3s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); text-shadow: 0 0 30px #fff; }
+        }
+
+        .enter-container { min-height: 60px; display: flex; align-items: center; justify-content: center; }
+        .enter-btn {
+            font-family: 'VT323', monospace; font-size: 2rem; padding: 0.8rem 2.5rem;
+            background: #000; color: #fff; border: 4px solid #fff; cursor: pointer; transition: 0.2s;
+        }
+        .enter-btn:hover { background: #fff; color: #000; box-shadow: 0 0 20px #fff; }
+        .loading-text { font-family: 'VT323', monospace; font-size: 2rem; color: #fff; letter-spacing: 2px; text-align: center; }
+
         /* --- HEADER --- */
         header {
             position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.95);
@@ -24,20 +52,43 @@
         }
 
         /* --- GRID E PRODUTOS --- */
-        .main-content { padding-top: 80px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+        .main-content { opacity: 0; transition: opacity 1s ease-in; padding-top: 80px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+        .main-content.visible { opacity: 1; }
+        
         .tabs { display: flex; gap: 10px; justify-content: center; margin: 1.5rem 0; padding: 0 10px; }
         .tab-btn {
-            font-family: 'VT323', monospace; font-size: clamp(1.2rem, 4vw, 1.8rem);
-            padding: 1.2rem 1rem 0.4rem 1rem; background: #000; color: #fff;
-            border: 3px double #fff; cursor: pointer; flex: 1; max-width: 200px; text-align: center;
+            font-family: 'VT323', monospace; font-size: clamp(1rem, 3.5vw, 1.6rem);
+            padding: 1.2rem 0.5rem 0.4rem 0.5rem; background: #000; color: #fff;
+            border: 3px double #fff; cursor: pointer; flex: 1; max-width: 180px; text-align: center;
         }
         .tab-btn.active { background: #fff; color: #000; box-shadow: 0 0 15px #fff; }
 
+        /* NOVA LÓGICA DE CENTRALIZAÇÃO DO GRID */
         .products-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px; max-width: 1200px; margin: 0 auto; padding: 1rem; width: 100%;
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 1rem;
+            width: 100%;
+            justify-content: center; /* Centraliza itens horizontalmente se houver espaço */
+            justify-items: center;    /* Centraliza o item dentro da sua célula */
         }
-        .product-slot { background: #000; border: 2px solid #fff; padding: 1.5rem; text-align: center; }
+        
+        /* Regra especial para item único (Em Breve) */
+        .products-grid:has(> :only-child) {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1; /* Preenche o resto da altura da tela */
+        }
+
+        @media (max-width: 480px) {
+            .products-grid { grid-template-columns: 1fr; }
+        }
+
+        .product-slot { background: #000; border: 2px solid #fff; padding: 2rem; text-align: center; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 350px; }
         .product-img { width: 100%; height: auto; margin-bottom: 1rem; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
         .product-price { font-family: 'VT323', monospace; font-size: 1.8rem; margin-bottom: 1rem; }
         .look-btn { font-family: 'VT323', monospace; background: #000; color: #fff; border: 2px solid #fff; padding: 0.6rem; cursor: pointer; width: 100%; }
@@ -80,7 +131,15 @@
 </head>
 <body>
 
-    <div class="main-content">
+    <!-- TELA DE INTRO / LOADING -->
+    <div class="intro-screen" id="introScreen">
+        <div class="logo-intro">UP SIDE</div>
+        <div class="enter-container" id="enterContainer">
+            <button class="enter-btn" onclick="startLoading()">ENTRAR</button>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
         <header>
             <div class="logo">UP SIDE</div>
             <div class="cart-icon-wrapper" onclick="toggleCart()">
@@ -90,6 +149,7 @@
 
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('404', this)">404</button>
+            <button class="tab-btn" onclick="switchTab('st-cold', this)">ST.COLD</button>
             <button class="tab-btn" onclick="switchTab('st-paradise', this)">ST.PARADISE</button>
         </div>
         <div class="products-grid" id="grid"></div>
@@ -150,8 +210,25 @@
                 { title: 'MAŌ', price: 85.00, images: { 'BRANCO': 'MAO SITE.png' } },
                 { title: 'UPSIDE93', price: 75.00, images: { 'BRANCO': 'UP WHITE SITE.png', 'PRETO': 'UP BLACK SITE.png' } }
             ],
+            'st-cold': [{ icon: '❄️', title: 'EM BREVE', isComingSoon: true }],
             'st-paradise': [{ icon: '🛸', title: 'EM BREVE', isComingSoon: true }]
         };
+
+        function startLoading() {
+            const container = document.getElementById('enterContainer');
+            container.innerHTML = `<div class="loading-text" id="loaderText">CARREGANDO [░░░░░░░░]</div>`;
+            const loaderText = document.getElementById('loaderText');
+            
+            setTimeout(() => { loaderText.innerText = "CARREGANDO [■■░░░░░░]"; }, 400);
+            setTimeout(() => { loaderText.innerText = "CARREGANDO [■■■■░░░░]"; }, 900);
+            setTimeout(() => { loaderText.innerText = "CARREGANDO [■■■■■■░░]"; }, 1400);
+            setTimeout(() => { loaderText.innerText = "CARREGANDO [■■■■■■■■]"; }, 1800);
+
+            setTimeout(() => {
+                document.getElementById('introScreen').classList.add('hidden');
+                document.getElementById('mainContent').classList.add('visible');
+            }, 2100);
+        }
 
         function switchTab(tab, btn) {
             currentDrop = tab;
@@ -253,7 +330,6 @@
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
         }
 
-        // Iniciar aba 404
         switchTab('404', document.querySelector('.tab-btn'));
     </script>
 </body>
